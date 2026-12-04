@@ -11,6 +11,7 @@ struct ARFaceTrackingView: UIViewRepresentable {
         arView.delegate = manager
         arView.session.delegate = manager
         arView.automaticallyUpdatesLighting = true
+        arView.isUserInteractionEnabled = false
 
         guard ARFaceTrackingConfiguration.isSupported else {
             return arView

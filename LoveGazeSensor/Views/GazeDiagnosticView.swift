@@ -26,11 +26,12 @@ struct GazeDiagnosticView: View {
             )
             .ignoresSafeArea()
 
-            // バックグラウンドで静かに動作するARカメラ
+            // バックグラウンドで静かに動作するARカメラ（タッチイベントは透過させる）
             if tracker.isFaceTrackingSupported && tracker.cameraAuthorizationStatus == .authorized {
                 ARFaceTrackingView(manager: tracker)
                     .opacity(0.15)
                     .ignoresSafeArea()
+                    .allowsHitTesting(false)
             }
 
             VStack(spacing: 20) {
@@ -53,6 +54,7 @@ struct GazeDiagnosticView: View {
                 actionButtonArea
             }
             .padding(.vertical)
+            .zIndex(1)
         }
         .onAppear {
             tracker.checkAndRequestCameraPermission()
@@ -223,6 +225,7 @@ struct GazeDiagnosticView: View {
                     }
                 }
             }
+            .frame(width: 260, height: 260)
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
