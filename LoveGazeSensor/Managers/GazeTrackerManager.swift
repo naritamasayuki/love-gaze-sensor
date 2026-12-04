@@ -37,6 +37,8 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LoveGazeSensor", category: "GazeTracker")
     private let gazeThreshold: Float = 0.15 // 視線が中央付近にあるかの閾値（実機距離を考慮）
     private let diagnosisDuration: TimeInterval = GazeScoreCalculator.defaultDiagnosisDuration
+    private let uiUpdateInterval: TimeInterval = 0.15 // SwiftUIの再描画負荷を抑えるための更新間隔
+    private var lastUIUpdateTime: TimeInterval = 0
     private var diagnosisTimer: Timer?
     private var lastTickTime: Date?
 
@@ -146,30 +148,39 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
         guard !isDemoMode else { return }
 
+        // 60fpsで毎回SwiftUIの@Publishedを更新するとタップ応答が阻害されるためスロットリングする
+        let now = CACurrentMediaTime()
+        guard now - lastUIUpdateTime >= uiUpdateInterval else { return }
+        lastUIUpdateTime = now
+
         guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first else {
             DispatchQueue.main.async {
-                self.isFaceDetected = false
-                self.isLookingAtScreen = false
+                if self.isFaceDetected { self.isFaceDetected = false }
+                if self.isLookingAtScreen { self.isLookingAtScreen = false }
             }
             return
         }
 
-        DispatchQueue.main.async {
-            self.isFaceDetected = faceAnchor.isTracked
+        let tracked = faceAnchor.isTracked
+        let blendShapes = faceAnchor.blendShapes
+        let leftBlink = blendShapes[.eyeBlinkLeft]?.floatValue ?? 0.0
+        let rightBlink = blendShapes[.eyeBlinkRight]?.floatValue ?? 0.0
+        let lookAtPoint = faceAnchor.lookAtPoint
+        let looking = tracked && (abs(lookAtPoint.x) < self.gazeThreshold && abs(lookAtPoint.y) < self.gazeThreshold)
 
-            // 1. 瞬きの検知（0.0が全開、1.0が全閉）
-            let blendShapes = faceAnchor.blendShapes
-            if let leftBlink = blendShapes[.eyeBlinkLeft]?.floatValue,
-               let rightBlink = blendShapes[.eyeBlinkRight]?.floatValue {
+        DispatchQueue.main.async {
+            if self.isFaceDetected != tracked {
+                self.isFaceDetected = tracked
+            }
+            if abs(self.leftEyeBlink - leftBlink) > 0.03 {
                 self.leftEyeBlink = leftBlink
+            }
+            if abs(self.rightEyeBlink - rightBlink) > 0.03 {
                 self.rightEyeBlink = rightBlink
             }
-
-            // 2. 簡易視線トラッキング（lookAtPointがカメラ中央付近にあるか）
-            let lookAtPoint = faceAnchor.lookAtPoint
-            let gazeX = abs(lookAtPoint.x)
-            let gazeY = abs(lookAtPoint.y)
-            self.isLookingAtScreen = faceAnchor.isTracked && (gazeX < self.gazeThreshold && gazeY < self.gazeThreshold)
+            if self.isLookingAtScreen != looking {
+                self.isLookingAtScreen = looking
+            }
         }
     }
 
