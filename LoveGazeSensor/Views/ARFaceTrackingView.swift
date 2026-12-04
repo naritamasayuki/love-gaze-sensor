@@ -9,6 +9,7 @@ struct ARFaceTrackingView: UIViewRepresentable {
     func makeUIView(context: Context) -> ARSCNView {
         let arView = ARSCNView()
         arView.delegate = manager
+        arView.session.delegate = manager
         arView.automaticallyUpdatesLighting = true
 
         guard ARFaceTrackingConfiguration.isSupported else {

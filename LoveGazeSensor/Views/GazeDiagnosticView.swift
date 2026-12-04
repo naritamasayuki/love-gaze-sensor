@@ -169,57 +169,64 @@ struct GazeDiagnosticView: View {
     }
 
     private var scannerCircleView: some View {
-        ZStack {
-            Circle()
-                .stroke(tracker.isLookingAtScreen ? Color.pink : Color.cyan, lineWidth: 3)
-                .frame(width: 240, height: 240)
-                .scaleEffect(pulseScale)
-                .animation(.easeInOut, value: tracker.isLookingAtScreen)
-
-            if tracker.isDiagnosing {
+        Button(action: {
+            startScanAction()
+        }) {
+            ZStack {
                 Circle()
-                    .trim(from: 0, to: CGFloat(tracker.captureProgress))
-                    .stroke(
-                        AngularGradient(colors: [.pink, .purple, .cyan], center: .center),
-                        style: StrokeStyle(lineWidth: 6, lineCap: .round)
-                    )
-                    .frame(width: 260, height: 260)
-                    .rotationEffect(.degrees(-90))
-            }
+                    .stroke(tracker.isLookingAtScreen ? Color.pink : Color.cyan, lineWidth: 3)
+                    .frame(width: 240, height: 240)
+                    .scaleEffect(pulseScale)
+                    .animation(.easeInOut, value: tracker.isLookingAtScreen)
 
-            VStack {
-                if isAnalyzingPhoto {
-                    ProgressView()
-                        .tint(.pink)
-                        .scaleEffect(1.5)
-                        .padding(.bottom, 12)
-                    Text("scanner.prompt.analyzing_photo")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                } else {
-                    Image(systemName: "eye.circle.fill")
-                        .font(.system(size: 60))
-                        .foregroundColor(tracker.isLookingAtScreen ? .pink : .cyan)
-                        .accessibilityHidden(true)
+                if tracker.isDiagnosing {
+                    Circle()
+                        .trim(from: 0, to: CGFloat(tracker.captureProgress))
+                        .stroke(
+                            AngularGradient(colors: [.pink, .purple, .cyan], center: .center),
+                            style: StrokeStyle(lineWidth: 6, lineCap: .round)
+                        )
+                        .frame(width: 260, height: 260)
+                        .rotationEffect(.degrees(-90))
+                }
 
-                    Text(tracker.isDiagnosing ? "scanner.prompt.measuring" : "scanner.prompt.ready")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .padding(.top, 8)
-
-                    if tracker.isDiagnosing {
-                        Text("\(Int(tracker.captureProgress * 100))%")
-                            .font(.system(.largeTitle, design: .monospaced))
-                            .fontWeight(.black)
-                            .foregroundColor(.pink)
+                VStack {
+                    if isAnalyzingPhoto {
+                        ProgressView()
+                            .tint(.pink)
+                            .scaleEffect(1.5)
+                            .padding(.bottom, 12)
+                        Text("scanner.prompt.analyzing_photo")
+                            .font(.headline)
+                            .foregroundColor(.white)
                     } else {
-                        Text("scanner.status.ready")
-                            .font(.subheadline)
-                            .foregroundColor(.cyan)
+                        Image(systemName: "eye.circle.fill")
+                            .font(.system(size: 60))
+                            .foregroundColor(tracker.isLookingAtScreen ? .pink : .cyan)
+                            .accessibilityHidden(true)
+
+                        Text(tracker.isDiagnosing ? "scanner.prompt.measuring" : "scanner.prompt.ready")
+                            .font(.headline)
+                            .foregroundColor(.white)
+                            .padding(.top, 8)
+
+                        if tracker.isDiagnosing {
+                            Text("\(Int(tracker.captureProgress * 100))%")
+                                .font(.system(.largeTitle, design: .monospaced))
+                                .fontWeight(.black)
+                                .foregroundColor(.pink)
+                        } else {
+                            Text("scanner.status.ready")
+                                .font(.subheadline)
+                                .foregroundColor(.cyan)
+                        }
                     }
                 }
             }
+            .contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .disabled(tracker.isDiagnosing || isAnalyzingPhoto)
     }
 
     private var realtimeSensorMetricsView: some View {
@@ -256,8 +263,7 @@ struct GazeDiagnosticView: View {
             VStack(spacing: 12) {
                 if tracker.isFaceTrackingSupported && tracker.cameraAuthorizationStatus == .authorized {
                     Button(action: {
-                        analyzedPhotoImage = nil
-                        tracker.startDiagnosis(demo: false)
+                        startScanAction()
                     }) {
                         Text("action.start_sensor")
                             .font(.headline)
@@ -270,13 +276,10 @@ struct GazeDiagnosticView: View {
                             .cornerRadius(15)
                             .shadow(color: .pink.opacity(0.4), radius: 10, x: 0, y: 5)
                     }
-                    .disabled(!tracker.isFaceDetected)
-                    .opacity(tracker.isFaceDetected ? 1.0 : 0.5)
                 } else {
                     // 非対応端末やシミュレータでも動作確認できるようデモ計測ボタンを提供
                     Button(action: {
-                        analyzedPhotoImage = nil
-                        tracker.startDiagnosis(demo: true)
+                        startScanAction()
                     }) {
                         Text("action.start_demo")
                             .font(.headline)
@@ -312,9 +315,18 @@ struct GazeDiagnosticView: View {
         }
     }
 
-    // MARK: - 診断完了処理
+    // MARK: - 診断開始・完了処理
+
+    private func startScanAction() {
+        guard !tracker.isDiagnosing && !isAnalyzingPhoto else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        analyzedPhotoImage = nil
+        let useLiveAR = tracker.isFaceTrackingSupported && tracker.cameraAuthorizationStatus == .authorized
+        tracker.startDiagnosis(demo: !useLiveAR)
+    }
 
     private func completeDiagnosis() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
         let score = GazeScoreCalculator.calculateScore(gazeDuration: tracker.gazeDuration)
         finalGazeScore = score
         selectedProfile = ResultProfile.determine(from: score)

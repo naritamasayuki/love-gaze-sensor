@@ -5,7 +5,7 @@ import Combine
 import os
 
 /// 視線・瞬きを追跡し、診断セッションを管理するマネージャー
-final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate {
+final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, ARSessionDelegate {
     @Published var isFaceDetected = false
     @Published var leftEyeBlink: Float = 0.0
     @Published var rightEyeBlink: Float = 0.0
@@ -35,7 +35,7 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate {
     }
 
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LoveGazeSensor", category: "GazeTracker")
-    private let gazeThreshold: Float = 0.08 // 視線が中央付近にあるかの閾値
+    private let gazeThreshold: Float = 0.15 // 視線が中央付近にあるかの閾値（実機距離を考慮）
     private let diagnosisDuration: TimeInterval = GazeScoreCalculator.defaultDiagnosisDuration
     private var diagnosisTimer: Timer?
     private var lastTickTime: Date?
