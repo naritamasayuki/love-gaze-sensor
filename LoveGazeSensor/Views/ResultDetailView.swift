@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 視線診断の結果詳細とSNSシェアを提供するモーダルビュー
+/// 視線診断の結果詳細・SNS 画像カードシェア・関連グッズ案内（PR）を提供するモーダルビュー
 struct ResultDetailView: View {
     let score: Int
     let profile: ResultProfile
@@ -8,6 +8,11 @@ struct ResultDetailView: View {
     var onRetry: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @State private var shareCardImage: UIImage?
+
+    private var recommendation: AffiliateRecommendation {
+        AffiliateRecommendation.make(for: profile)
+    }
 
     var body: some View {
         ZStack {
@@ -18,17 +23,17 @@ struct ResultDetailView: View {
             )
             .ignoresSafeArea()
 
-            VStack(spacing: 24) {
+            VStack(spacing: 20) {
                 Text("result.header")
                     .font(.headline)
                     .foregroundColor(.white.opacity(0.8))
-                    .padding(.top, 30)
+                    .padding(.top, 24)
 
                 if let analyzedImage {
                     Image(uiImage: analyzedImage)
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 84, height: 84)
+                        .frame(width: 80, height: 80)
                         .clipShape(Circle())
                         .overlay(Circle().stroke(profile.badgeColor, lineWidth: 2))
                         .shadow(color: profile.badgeColor.opacity(0.4), radius: 8)
@@ -37,7 +42,7 @@ struct ResultDetailView: View {
                 // 点数表示
                 VStack(spacing: 4) {
                     Text("\(score)%")
-                        .font(.system(size: 80, weight: .black, design: .rounded))
+                        .font(.system(size: 76, weight: .black, design: .rounded))
                         .foregroundColor(profile.badgeColor)
                         .shadow(color: profile.badgeColor.opacity(0.5), radius: 15)
 
@@ -53,7 +58,7 @@ struct ResultDetailView: View {
                         .foregroundColor(.gray)
 
                     Text(profile.title)
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: 21, weight: .bold))
                         .foregroundColor(.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)
@@ -67,7 +72,7 @@ struct ResultDetailView: View {
                 }
                 .padding(.horizontal)
 
-                // 診断結果の説明文とアドバイス
+                // 診断結果の説明文・アドバイス・おすすめアイテム（PR）
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         Text(profile.description)
@@ -82,6 +87,10 @@ struct ResultDetailView: View {
                             .font(.subheadline)
                             .foregroundColor(.cyan)
                             .italic()
+
+                        if let url = recommendation.destinationURL {
+                            affiliateCardView(url: url)
+                        }
                     }
                     .padding()
                     .background(Color.white.opacity(0.05))
@@ -89,21 +98,10 @@ struct ResultDetailView: View {
                     .padding(.horizontal)
                 }
 
-                // シェア・リトライボタン
+                // SNS 画像カードシェア・リトライボタン
                 VStack(spacing: 12) {
-                    ShareLink(item: profile.makeShareText(score: score)) {
-                        HStack {
-                            Image(systemName: "square.and.arrow.up")
-                            Text("result.share_button")
-                        }
-                        .font(.headline)
-                        .foregroundColor(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(Color.pink)
-                        .cornerRadius(12)
-                    }
-                    .padding(.horizontal)
+                    shareButtonView
+                        .padding(.horizontal)
 
                     Button(action: {
                         dismiss()
@@ -117,6 +115,99 @@ struct ResultDetailView: View {
                 }
                 .padding(.bottom, 20)
             }
+        }
+        .onAppear {
+            if shareCardImage == nil {
+                shareCardImage = ShareCardRenderer.render(
+                    score: score,
+                    profile: profile,
+                    analyzedImage: analyzedImage
+                )
+            }
+        }
+    }
+
+    // MARK: - サブビュー
+
+    @ViewBuilder
+    private var shareButtonView: some View {
+        let shareText = profile.makeShareText(score: score)
+        if let cardUIImage = shareCardImage {
+            let swiftUIImage = Image(uiImage: cardUIImage)
+            ShareLink(
+                item: swiftUIImage,
+                message: Text(shareText),
+                preview: SharePreview(profile.title, image: swiftUIImage)
+            ) {
+                shareButtonLabel
+            }
+        } else {
+            ShareLink(item: shareText) {
+                shareButtonLabel
+            }
+        }
+    }
+
+    private var shareButtonLabel: some View {
+        HStack {
+            Image(systemName: "square.and.arrow.up")
+            Text("result.share_button")
+        }
+        .font(.headline)
+        .foregroundColor(.white)
+        .frame(maxWidth: .infinity)
+        .padding()
+        .background(
+            LinearGradient(colors: [.pink, .purple], startPoint: .leading, endPoint: .trailing)
+        )
+        .cornerRadius(12)
+    }
+
+    private func affiliateCardView(url: URL) -> some View {
+        Link(destination: url) {
+            HStack(spacing: 12) {
+                Image(systemName: "bag.fill")
+                    .font(.title3)
+                    .foregroundColor(.orange)
+                    .frame(width: 36, height: 36)
+                    .background(Color.orange.opacity(0.18))
+                    .cornerRadius(8)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text("PR")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundColor(.black)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Color.orange)
+                            .cornerRadius(4)
+
+                        Text(recommendation.title)
+                            .font(.caption.bold())
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                    }
+                    Text(recommendation.subtitle)
+                        .font(.caption2)
+                        .foregroundColor(.white.opacity(0.75))
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.caption)
+                    .foregroundColor(.gray)
+            }
+            .padding(12)
+            .background(Color.white.opacity(0.08))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(Color.orange.opacity(0.35), lineWidth: 1)
+            )
+            .cornerRadius(12)
         }
     }
 }

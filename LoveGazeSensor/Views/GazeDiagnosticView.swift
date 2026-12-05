@@ -5,10 +5,25 @@ import PhotosUI
 /// 視線センサー計測のメイン画面
 struct GazeDiagnosticView: View {
     @StateObject private var tracker = GazeTrackerManager()
+    @StateObject private var historyStore = DiagnosisHistoryStore()
+    @StateObject private var storeManager = StoreManager()
+    @AppStorage("gaze_sensitivity") private var sensitivityRawValue = GazeSensitivity.standard.rawValue
+
     @State private var showResult = false
+    @State private var showSettings = false
     @State private var finalGazeScore: Int = 0
     @State private var selectedProfile: ResultProfile = .curiousSight
     @State private var pulseScale: CGFloat = 1.0
+
+    private var sensitivityBinding: Binding<GazeSensitivity> {
+        Binding(
+            get: { GazeSensitivity(rawValue: sensitivityRawValue) ?? .standard },
+            set: { newValue in
+                sensitivityRawValue = newValue.rawValue
+                tracker.sensitivity = newValue
+            }
+        )
+    }
 
     // 写真判定用の状態
     @State private var selectedPhotoItem: PhotosPickerItem?
@@ -57,6 +72,7 @@ struct GazeDiagnosticView: View {
             .zIndex(1)
         }
         .onAppear {
+            tracker.sensitivity = GazeSensitivity(rawValue: sensitivityRawValue) ?? .standard
             tracker.checkAndRequestCameraPermission()
         }
         .onChange(of: tracker.isFinished) { _, finished in
@@ -103,6 +119,13 @@ struct GazeDiagnosticView: View {
                 tracker.resetDiagnosis()
             }
         }
+        .sheet(isPresented: $showSettings) {
+            HistoryAndSettingsView(
+                historyStore: historyStore,
+                storeManager: storeManager,
+                sensitivity: sensitivityBinding
+            )
+        }
     }
 
     // MARK: - サブビュー
@@ -120,18 +143,32 @@ struct GazeDiagnosticView: View {
             }
             Spacer()
 
-            HStack(spacing: 4) {
-                Circle()
-                    .fill(tracker.isFaceDetected ? Color.green : Color.red)
-                    .frame(width: 8, height: 8)
-                Text(tracker.isFaceDetected ? "status.face_detected" : "status.no_face")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundColor(.white)
+            HStack(spacing: 8) {
+                HStack(spacing: 4) {
+                    Circle()
+                        .fill(tracker.isFaceDetected ? Color.green : Color.red)
+                        .frame(width: 8, height: 8)
+                    Text(tracker.isFaceDetected ? "status.face_detected" : "status.no_face")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundColor(.white)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Color.black.opacity(0.4))
+                .cornerRadius(20)
+
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(8)
+                        .background(Color.black.opacity(0.4))
+                        .clipShape(Circle())
+                }
+                .accessibilityLabel(Text("settings.nav_title"))
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(Color.black.opacity(0.4))
-            .cornerRadius(20)
         }
         .padding(.horizontal)
     }
@@ -331,8 +368,15 @@ struct GazeDiagnosticView: View {
     private func completeDiagnosis() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
         let score = GazeScoreCalculator.calculateScore(gazeDuration: tracker.gazeDuration)
+        let profile = ResultProfile.determine(from: score)
         finalGazeScore = score
-        selectedProfile = ResultProfile.determine(from: score)
+        selectedProfile = profile
+        historyStore.add(
+            score: score,
+            profile: profile,
+            mode: tracker.isDemoMode ? .demo : .liveAR,
+            isPremium: storeManager.isPremium
+        )
         showResult = true
     }
 
@@ -351,9 +395,16 @@ struct GazeDiagnosticView: View {
             }
 
             let result = try await PhotoGazeAnalyzer.analyze(image: image)
+            let profile = ResultProfile.determine(from: result.score)
             analyzedPhotoImage = image
             finalGazeScore = result.score
-            selectedProfile = ResultProfile.determine(from: result.score)
+            selectedProfile = profile
+            historyStore.add(
+                score: result.score,
+                profile: profile,
+                mode: .photo,
+                isPremium: storeManager.isPremium
+            )
             showResult = true
         } catch {
             photoErrorMessage = error.localizedDescription

@@ -21,6 +21,7 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     @Published var cameraAuthorizationStatus: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
     @Published var isDemoMode = false
     @Published var errorMessage: String?
+    @Published var sensitivity: GazeSensitivity = .standard
 
     /// TrueDepthカメラ等によるフェイストラッキングに対応しているか
     var isFaceTrackingSupported: Bool {
@@ -35,7 +36,6 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     }
 
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LoveGazeSensor", category: "GazeTracker")
-    private let gazeThreshold: Float = 0.15 // 視線が中央付近にあるかの閾値（実機距離を考慮）
     private let diagnosisDuration: TimeInterval = GazeScoreCalculator.defaultDiagnosisDuration
     private let uiUpdateInterval: TimeInterval = 0.15 // SwiftUIの再描画負荷を抑えるための更新間隔
     private var lastUIUpdateTime: TimeInterval = 0
@@ -166,7 +166,11 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
         let leftBlink = blendShapes[.eyeBlinkLeft]?.floatValue ?? 0.0
         let rightBlink = blendShapes[.eyeBlinkRight]?.floatValue ?? 0.0
         let lookAtPoint = faceAnchor.lookAtPoint
-        let looking = tracked && (abs(lookAtPoint.x) < self.gazeThreshold && abs(lookAtPoint.y) < self.gazeThreshold)
+        let currentSensitivity = self.sensitivity
+        let looking = tracked && GazeSensitivity.isLookingAtScreen(
+            lookAtPoint: lookAtPoint,
+            sensitivity: currentSensitivity
+        )
 
         DispatchQueue.main.async {
             if self.isFaceDetected != tracked {
