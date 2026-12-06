@@ -5,6 +5,7 @@ struct HistoryAndSettingsView: View {
     @ObservedObject var historyStore: DiagnosisHistoryStore
     @ObservedObject var storeManager: StoreManager
     @Binding var sensitivity: GazeSensitivity
+    @Binding var isSoundEnabled: Bool
 
     @Environment(\.dismiss) private var dismiss
 
@@ -19,6 +20,8 @@ struct HistoryAndSettingsView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+
+                    Toggle("settings.sound.toggle", isOn: $isSoundEnabled)
                 } header: {
                     Text("settings.sensitivity.header")
                 } footer: {

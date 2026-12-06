@@ -1944,6 +1944,35 @@
         }
       }
     },
+    "settings.sound.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan Sound Effects (SE)"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スキャン効果音（SE）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扫描音效 (SE)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "掃描音效 (SE)"
+          }
+        }
+      }
+    },
     "share.hashtags": {
       "extractionState": "manual",
       "localizations": {

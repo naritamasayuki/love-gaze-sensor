@@ -8,12 +8,14 @@ struct GazeDiagnosticView: View {
     @StateObject private var historyStore = DiagnosisHistoryStore()
     @StateObject private var storeManager = StoreManager()
     @AppStorage("gaze_sensitivity") private var sensitivityRawValue = GazeSensitivity.standard.rawValue
+    @AppStorage("sound_effects_enabled") private var isSoundEnabled = true
 
     @State private var showResult = false
     @State private var showSettings = false
     @State private var finalGazeScore: Int = 0
     @State private var selectedProfile: ResultProfile = .curiousSight
     @State private var pulseScale: CGFloat = 1.0
+    @State private var lastTickMilestone: Int = 0
 
     private var sensitivityBinding: Binding<GazeSensitivity> {
         Binding(
@@ -80,6 +82,15 @@ struct GazeDiagnosticView: View {
                 completeDiagnosis()
             }
         }
+        .onChange(of: tracker.captureProgress) { _, progress in
+            guard tracker.isDiagnosing else { return }
+            let milestone = Int(progress * 5.0) // 20%, 40%, 60%, 80% ごと
+            if milestone > lastTickMilestone && milestone < 5 {
+                lastTickMilestone = milestone
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                SoundEffectManager.shared.play(.scanTick, isEnabled: isSoundEnabled)
+            }
+        }
         .onChange(of: tracker.isDiagnosing) { _, diagnosing in
             if diagnosing {
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
@@ -123,7 +134,8 @@ struct GazeDiagnosticView: View {
             HistoryAndSettingsView(
                 historyStore: historyStore,
                 storeManager: storeManager,
-                sensitivity: sensitivityBinding
+                sensitivity: sensitivityBinding,
+                isSoundEnabled: $isSoundEnabled
             )
         }
     }
@@ -359,7 +371,9 @@ struct GazeDiagnosticView: View {
 
     private func startScanAction() {
         guard !tracker.isDiagnosing && !isAnalyzingPhoto else { return }
+        lastTickMilestone = 0
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        SoundEffectManager.shared.play(.scanStart, isEnabled: isSoundEnabled)
         analyzedPhotoImage = nil
         let useLiveAR = tracker.isFaceTrackingSupported && tracker.cameraAuthorizationStatus == .authorized
         tracker.startDiagnosis(demo: !useLiveAR)
@@ -367,6 +381,7 @@ struct GazeDiagnosticView: View {
 
     private func completeDiagnosis() {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+        SoundEffectManager.shared.play(.scanComplete, isEnabled: isSoundEnabled)
         let score = GazeScoreCalculator.calculateScore(gazeDuration: tracker.gazeDuration)
         let profile = ResultProfile.determine(from: score)
         finalGazeScore = score
@@ -396,6 +411,8 @@ struct GazeDiagnosticView: View {
 
             let result = try await PhotoGazeAnalyzer.analyze(image: image)
             let profile = ResultProfile.determine(from: result.score)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            SoundEffectManager.shared.play(.scanComplete, isEnabled: isSoundEnabled)
             analyzedPhotoImage = image
             finalGazeScore = result.score
             selectedProfile = profile
