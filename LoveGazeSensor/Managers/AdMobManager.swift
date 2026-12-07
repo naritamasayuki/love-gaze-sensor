@@ -8,9 +8,8 @@ enum AdMobConfig {
     /// Google 公式 iOS テスト用アダプティブバナー広告ユニット ID
     static let testBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
 
-    /// 本番用バナー広告ユニット ID（AdMob 管理画面で発行した ID を設定）
-    /// ※ 発行前はテスト ID をフォールバックとして使用
-    static let productionBannerAdUnitID = "ca-app-pub-3940256099942544/2435281174"
+    /// 本番用バナー広告ユニット ID（AdMob 管理画面で発行済み）
+    static let productionBannerAdUnitID = "ca-app-pub-4261439423960578/6452193749"
 
     /// 現在のビルド構成に応じたバナー広告ユニット ID
     static var activeBannerAdUnitID: String {

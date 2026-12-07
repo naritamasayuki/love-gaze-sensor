@@ -20,8 +20,16 @@ final class AdMobManagerTests: XCTestCase {
     func testInfoPlistContainsAdMobConfiguration() {
         let info = Bundle.main.infoDictionary
         let appID = info?["GADApplicationIdentifier"] as? String
-        XCTAssertNotNil(appID, "Info.plist に GADApplicationIdentifier が設定されていること")
-        XCTAssertTrue(appID?.hasPrefix("ca-app-pub-") == true)
+        XCTAssertEqual(
+            appID,
+            "ca-app-pub-4261439423960578~4304155517",
+            "Info.plist に本番の GADApplicationIdentifier が設定されていること"
+        )
+        XCTAssertEqual(
+            AdMobConfig.productionBannerAdUnitID,
+            "ca-app-pub-4261439423960578/6452193749",
+            "本番バナー広告ユニットIDが設定されていること"
+        )
 
         let skAdItems = info?["SKAdNetworkItems"] as? [[String: String]]
         XCTAssertNotNil(skAdItems, "Info.plist に SKAdNetworkItems が設定されていること")
