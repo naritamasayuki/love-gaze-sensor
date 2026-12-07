@@ -58,6 +58,35 @@
           }
         }
       }
+    },
+    "NSUserTrackingUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This allows us to deliver more relevant ads and support the continued free operation of Love Gaze Sensor."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "より関連性の高い広告を表示し、アプリの無料提供を維持するためにトラッキング許可を使用します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许跟踪以向您展示更相关的广告，并支持本应用的免费运营。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許追蹤以向您顯示更相關的廣告，並支援本 App 的免費營運。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

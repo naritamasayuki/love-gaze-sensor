@@ -5,6 +5,7 @@ struct ResultDetailView: View {
     let score: Int
     let profile: ResultProfile
     var analyzedImage: UIImage? = nil
+    var isPremium: Bool = false
     var onRetry: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -113,7 +114,11 @@ struct ResultDetailView: View {
                             .underline()
                     }
                 }
-                .padding(.bottom, 20)
+                .padding(.bottom, 8)
+
+                // プレミアム未購入時のみ結果画面下部にバナー広告を表示
+                AdBannerContainerView(isPremium: isPremium)
+                    .padding(.bottom, 8)
             }
         }
         .onAppear {

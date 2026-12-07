@@ -69,6 +69,9 @@ struct GazeDiagnosticView: View {
                 Spacer()
 
                 actionButtonArea
+
+                // プレミアム未購入時のみ下部にアダプティブバナー広告を表示
+                AdBannerContainerView(isPremium: storeManager.isPremium)
             }
             .padding(.vertical)
             .zIndex(1)
@@ -122,7 +125,8 @@ struct GazeDiagnosticView: View {
             ResultDetailView(
                 score: finalGazeScore,
                 profile: selectedProfile,
-                analyzedImage: analyzedPhotoImage
+                analyzedImage: analyzedPhotoImage,
+                isPremium: storeManager.isPremium
             ) {
                 showResult = false
                 analyzedPhotoImage = nil
