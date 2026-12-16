@@ -64,10 +64,15 @@ struct PhotoGazeAnalyzer {
                     return
                 }
 
-                // 最も大きく写っている顔（メインの被写体）を対象にする
-                let primaryFace = observations.max {
+                // 信頼度が十分でランドマークが検出された顔のみを対象にする（物体等への誤検出防止）
+                let validFaces = observations.filter { $0.confidence >= 0.5 && $0.landmarks != nil }
+                guard let primaryFace = validFaces.max(by: {
                     ($0.boundingBox.width * $0.boundingBox.height) < ($1.boundingBox.width * $1.boundingBox.height)
-                } ?? observations[0]
+                }) else {
+                    logger.info("信頼できる顔ランドマークが検出されませんでした")
+                    continuation.resume(throwing: PhotoGazeError.noFaceDetected)
+                    return
+                }
 
                 let ratio = calculateEyeContactRatio(from: primaryFace)
                 let simulatedGazeDuration = ratio * GazeScoreCalculator.defaultDiagnosisDuration

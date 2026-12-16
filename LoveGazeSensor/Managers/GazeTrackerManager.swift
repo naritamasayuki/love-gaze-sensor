@@ -196,19 +196,21 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     }
 
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
-        let now = CACurrentMediaTime()
-        guard now - lastUIUpdateTime >= uiUpdateInterval else { return }
-        lastUIUpdateTime = now
-
         guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first,
-              faceAnchor.isTracked else {
+              faceAnchor.isTracked,
+              !faceAnchor.geometry.vertices.isEmpty else {
             DispatchQueue.main.async {
                 self.clearFaceDetectionState()
             }
             return
         }
 
+        let now = CACurrentMediaTime()
         lastFaceTrackedTime = now
+
+        guard now - lastUIUpdateTime >= uiUpdateInterval else { return }
+        lastUIUpdateTime = now
+
         let blendShapes = faceAnchor.blendShapes
         let leftBlink = blendShapes[.eyeBlinkLeft]?.floatValue ?? 0.0
         let rightBlink = blendShapes[.eyeBlinkRight]?.floatValue ?? 0.0
