@@ -12,14 +12,13 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     @Published var isLookingAtScreen = false
     @Published var gazeDuration: Double = 0.0
 
-    // 視線診断ゲームの進行状態
+    // 視線診断の進行状態
     @Published var captureProgress: Double = 0.0
     @Published var isDiagnosing = false
     @Published var isFinished = false
 
     // デバイス・権限ステータス
     @Published var cameraAuthorizationStatus: AVAuthorizationStatus = AVCaptureDevice.authorizationStatus(for: .video)
-    @Published var isDemoMode = false
     @Published var errorMessage: String?
     @Published var sensitivity: GazeSensitivity = .standard
 
@@ -28,8 +27,9 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
         ARFaceTrackingConfiguration.isSupported
     }
 
-    /// 瞬きシンクロ率（0〜100%）の算出
-    var eyeOpenPercentage: Double {
+    /// 瞬きシンクロ率（0〜100%）。顔が検出されていない場合は nil を返す
+    var eyeOpenPercentage: Double? {
+        guard isFaceDetected else { return nil }
         let clampedLeft = min(max(Double(leftEyeBlink), 0.0), 1.0)
         let clampedRight = min(max(Double(rightEyeBlink), 0.0), 1.0)
         return (1.0 - (clampedLeft + clampedRight) / 2.0) * 100.0
@@ -38,7 +38,15 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LoveGazeSensor", category: "GazeTracker")
     private let diagnosisDuration: TimeInterval = GazeScoreCalculator.defaultDiagnosisDuration
     private let uiUpdateInterval: TimeInterval = 0.15 // SwiftUIの再描画負荷を抑えるための更新間隔
+    private let frameCheckInterval: TimeInterval = 0.25 // 顔ロスト監視のフレームチェック間隔
+    private let faceLostTimeout: TimeInterval = 0.5 // トラッキング更新が途絶えた場合のタイムアウト
+    private let maxNoFaceDuringScan: TimeInterval = 1.0 // 計測中に顔が外れたまま許容する最大時間
+
     private var lastUIUpdateTime: TimeInterval = 0
+    private var lastFrameCheckTime: TimeInterval = 0
+    private var lastFaceTrackedTime: TimeInterval = 0
+    private var faceDetectedDuration: TimeInterval = 0
+    private var consecutiveNoFaceDuration: TimeInterval = 0
     private var diagnosisTimer: Timer?
     private var lastTickTime: Date?
 
@@ -69,27 +77,28 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
 
     // MARK: - 診断制御
 
-    /// 視線診断を開始する（非対応端末・シミュレータ時はデモモードで実行可能）
-    func startDiagnosis(demo: Bool = false) {
+    /// 実際の顔が検出されている場合のみ視線診断を開始する
+    func startDiagnosis() {
         diagnosisTimer?.invalidate()
 
-        isDemoMode = demo
+        guard isFaceDetected else {
+            isDiagnosing = false
+            isFinished = false
+            captureProgress = 0.0
+            errorMessage = String(localized: "scan.error.no_face_detected")
+            logger.warning("顔が検出されていないため視線診断を開始できません")
+            return
+        }
+
         gazeDuration = 0.0
+        faceDetectedDuration = 0.0
+        consecutiveNoFaceDuration = 0.0
         captureProgress = 0.0
         isFinished = false
         isDiagnosing = true
         errorMessage = nil
         lastTickTime = Date()
-
-        if demo {
-            isFaceDetected = true
-            isLookingAtScreen = true
-            leftEyeBlink = 0.05
-            rightEyeBlink = 0.05
-            logger.info("デモモードで視線診断を開始しました")
-        } else {
-            logger.info("ARフェイストラッキングで視線診断を開始しました")
-        }
+        logger.info("ARフェイストラッキングで視線診断を開始しました")
 
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
             self?.handleDiagnosisTick()
@@ -106,11 +115,29 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
         isFinished = false
         captureProgress = 0.0
         gazeDuration = 0.0
-        if isDemoMode {
-            isDemoMode = false
-            isFaceDetected = false
-            isLookingAtScreen = false
-        }
+        faceDetectedDuration = 0.0
+        consecutiveNoFaceDuration = 0.0
+    }
+
+    /// 顔が検出されていない状態へ即座にリセットする
+    func clearFaceDetectionState() {
+        if isFaceDetected { isFaceDetected = false }
+        if isLookingAtScreen { isLookingAtScreen = false }
+        if leftEyeBlink != 0.0 { leftEyeBlink = 0.0 }
+        if rightEyeBlink != 0.0 { rightEyeBlink = 0.0 }
+    }
+
+    private func abortDiagnosisDueToNoFace() {
+        diagnosisTimer?.invalidate()
+        diagnosisTimer = nil
+        isDiagnosing = false
+        isFinished = false
+        captureProgress = 0.0
+        gazeDuration = 0.0
+        faceDetectedDuration = 0.0
+        consecutiveNoFaceDuration = 0.0
+        errorMessage = String(localized: "scan.error.no_face_detected")
+        logger.warning("計測中に顔が検出されなくなったため視線診断を中断しました")
     }
 
     private func handleDiagnosisTick() {
@@ -120,21 +147,27 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
         let delta = now.timeIntervalSince(lastTickTime ?? now)
         lastTickTime = now
 
-        if isDemoMode {
-            // デモモード時は自然なゆらぎをシミュレート
-            let flicker = Float.random(in: 0.0...0.2)
-            leftEyeBlink = flicker
-            rightEyeBlink = flicker
-            isLookingAtScreen = Double.random(in: 0.0...1.0) > 0.15
-        }
-
-        if isFaceDetected && isLookingAtScreen {
-            gazeDuration += delta
+        if isFaceDetected {
+            faceDetectedDuration += delta
+            consecutiveNoFaceDuration = 0.0
+            if isLookingAtScreen {
+                gazeDuration += delta
+            }
+        } else {
+            consecutiveNoFaceDuration += delta
+            if consecutiveNoFaceDuration >= maxNoFaceDuringScan {
+                abortDiagnosisDueToNoFace()
+                return
+            }
         }
 
         captureProgress = min(captureProgress + (delta / diagnosisDuration), 1.0)
 
         if captureProgress >= 1.0 {
+            guard faceDetectedDuration >= 1.0 else {
+                abortDiagnosisDueToNoFace()
+                return
+            }
             diagnosisTimer?.invalidate()
             diagnosisTimer = nil
             isDiagnosing = false
@@ -143,38 +176,52 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
         }
     }
 
-    // MARK: - ARSCNViewDelegate
+    // MARK: - ARSessionDelegate
+
+    func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        let now = CACurrentMediaTime()
+        guard now - lastFrameCheckTime >= frameCheckInterval else { return }
+        lastFrameCheckTime = now
+
+        let hasTrackedFace = frame.anchors
+            .compactMap { $0 as? ARFaceAnchor }
+            .contains { $0.isTracked }
+
+        let isStale = lastFaceTrackedTime > 0 && (now - lastFaceTrackedTime > faceLostTimeout)
+        if !hasTrackedFace || isStale {
+            DispatchQueue.main.async {
+                self.clearFaceDetectionState()
+            }
+        }
+    }
 
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
-        guard !isDemoMode else { return }
-
-        // 60fpsで毎回SwiftUIの@Publishedを更新するとタップ応答が阻害されるためスロットリングする
         let now = CACurrentMediaTime()
         guard now - lastUIUpdateTime >= uiUpdateInterval else { return }
         lastUIUpdateTime = now
 
-        guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first else {
+        guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first,
+              faceAnchor.isTracked else {
             DispatchQueue.main.async {
-                if self.isFaceDetected { self.isFaceDetected = false }
-                if self.isLookingAtScreen { self.isLookingAtScreen = false }
+                self.clearFaceDetectionState()
             }
             return
         }
 
-        let tracked = faceAnchor.isTracked
+        lastFaceTrackedTime = now
         let blendShapes = faceAnchor.blendShapes
         let leftBlink = blendShapes[.eyeBlinkLeft]?.floatValue ?? 0.0
         let rightBlink = blendShapes[.eyeBlinkRight]?.floatValue ?? 0.0
         let lookAtPoint = faceAnchor.lookAtPoint
         let currentSensitivity = self.sensitivity
-        let looking = tracked && GazeSensitivity.isLookingAtScreen(
+        let looking = GazeSensitivity.isLookingAtScreen(
             lookAtPoint: lookAtPoint,
             sensitivity: currentSensitivity
         )
 
         DispatchQueue.main.async {
-            if self.isFaceDetected != tracked {
-                self.isFaceDetected = tracked
+            if !self.isFaceDetected {
+                self.isFaceDetected = true
             }
             if abs(self.leftEyeBlink - leftBlink) > 0.03 {
                 self.leftEyeBlink = leftBlink
@@ -188,12 +235,30 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
         }
     }
 
+    func session(_ session: ARSession, didRemove anchors: [ARAnchor]) {
+        if anchors.contains(where: { $0 is ARFaceAnchor }) {
+            DispatchQueue.main.async {
+                self.clearFaceDetectionState()
+            }
+        }
+    }
+
+    func sessionWasInterrupted(_ session: ARSession) {
+        logger.warning("ARSessionが中断されました")
+        DispatchQueue.main.async {
+            self.clearFaceDetectionState()
+            if self.isDiagnosing {
+                self.abortDiagnosisDueToNoFace()
+            }
+        }
+    }
+
     func session(_ session: ARSession, didFailWithError error: Error) {
         logger.error("ARSessionエラー: \(error.localizedDescription, privacy: .public)")
         DispatchQueue.main.async {
             self.errorMessage = error.localizedDescription
-            self.isFaceDetected = false
-            self.isLookingAtScreen = false
+            self.clearFaceDetectionState()
+            self.resetDiagnosis()
         }
     }
 }

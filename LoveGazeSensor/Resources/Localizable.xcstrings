@@ -500,25 +500,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "TrueDepth camera not available. You can try the experience in Demo Mode."
+            "value": "TrueDepth camera is required for live gaze tracking. You can still use Analyze from Photo below."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "TrueDepthカメラ非対応環境のため、デモモードで体験できます。"
+            "value": "リアルタイム視線トラッキングにはTrueDepthカメラが必要です。下の「写真から視線判定」をご利用ください。"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前设备不支持原深感摄像头，可在演示模式下体验。"
+            "value": "实时视线追踪需要原深感摄像头。您仍可使用下方的「照片视线分析」功能。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前裝置不支援原深感測相機，可在示範模式下體驗。"
+            "value": "即時視線追蹤需要原深感測相機。您仍可使用下方的「從照片分析視線」功能。"
           }
         }
       }
@@ -2491,6 +2491,122 @@
           "stringUnit": {
             "state": "translated",
             "value": "已成功回復購買。"
+          }
+        }
+      }
+    },
+    "scanner.prompt.position_face": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position your face in front of the camera"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カメラに顔を映してください"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请将面部对准摄像头"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請將臉部對準相機"
+          }
+        }
+      }
+    },
+    "sensor.no_face": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NO FACE"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔未検出"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检测到人脸"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未偵測到人臉"
+          }
+        }
+      }
+    },
+    "scan.error.alert_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan Interrupted"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計測を中断しました"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测已中断"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "偵測已中斷"
+          }
+        }
+      }
+    },
+    "scan.error.no_face_detected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No face was detected. Please position your face clearly in front of the camera and try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顔が検出されなかったため計測を中断しました。カメラに顔を正面に向けて再度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未检测到人脸，检测已中断。请将面部正面朝向摄像头后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未偵測到人臉，偵測已中斷。請將臉部正面朝向相機後重試。"
           }
         }
       }

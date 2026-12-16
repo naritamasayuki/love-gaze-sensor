@@ -46,7 +46,7 @@ struct GazeDiagnosticView: View {
             // バックグラウンドで静かに動作するARカメラ（タッチイベントは透過させる）
             if tracker.isFaceTrackingSupported && tracker.cameraAuthorizationStatus == .authorized {
                 ARFaceTrackingView(manager: tracker)
-                    .opacity(0.15)
+                    .opacity(0.35)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
             }
@@ -120,6 +120,16 @@ struct GazeDiagnosticView: View {
             }
         } message: {
             Text(photoErrorMessage ?? "")
+        }
+        .alert("scan.error.alert_title", isPresented: Binding(
+            get: { tracker.errorMessage != nil },
+            set: { if !$0 { tracker.errorMessage = nil } }
+        )) {
+            Button("common.ok", role: .cancel) {
+                tracker.errorMessage = nil
+            }
+        } message: {
+            Text(tracker.errorMessage ?? "")
         }
         .sheet(isPresented: $showResult) {
             ResultDetailView(
@@ -223,13 +233,26 @@ struct GazeDiagnosticView: View {
             .padding(.horizontal)
     }
 
+    private var canStartLiveScan: Bool {
+        tracker.isFaceTrackingSupported
+            && tracker.cameraAuthorizationStatus == .authorized
+            && tracker.isFaceDetected
+            && !tracker.isDiagnosing
+            && !isAnalyzingPhoto
+    }
+
     private var scannerCircleView: some View {
         Button(action: {
             startScanAction()
         }) {
             ZStack {
                 Circle()
-                    .stroke(tracker.isLookingAtScreen ? Color.pink : Color.cyan, lineWidth: 3)
+                    .stroke(
+                        tracker.isFaceDetected
+                            ? (tracker.isLookingAtScreen ? Color.pink : Color.cyan)
+                            : Color.gray.opacity(0.5),
+                        lineWidth: 3
+                    )
                     .frame(width: 240, height: 240)
                     .scaleEffect(pulseScale)
                     .animation(.easeInOut, value: tracker.isLookingAtScreen)
@@ -255,14 +278,24 @@ struct GazeDiagnosticView: View {
                             .font(.headline)
                             .foregroundColor(.white)
                     } else {
-                        Image(systemName: "eye.circle.fill")
+                        Image(systemName: tracker.isFaceDetected ? "eye.circle.fill" : "faceid")
                             .font(.system(size: 60))
-                            .foregroundColor(tracker.isLookingAtScreen ? .pink : .cyan)
+                            .foregroundColor(
+                                tracker.isFaceDetected
+                                    ? (tracker.isLookingAtScreen ? .pink : .cyan)
+                                    : .gray
+                            )
                             .accessibilityHidden(true)
 
-                        Text(tracker.isDiagnosing ? "scanner.prompt.measuring" : "scanner.prompt.ready")
+                        Text(
+                            tracker.isDiagnosing
+                                ? "scanner.prompt.measuring"
+                                : (tracker.isFaceDetected ? "scanner.prompt.ready" : "scanner.prompt.position_face")
+                        )
                             .font(.headline)
                             .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 16)
                             .padding(.top, 8)
 
                         if tracker.isDiagnosing {
@@ -270,7 +303,7 @@ struct GazeDiagnosticView: View {
                                 .font(.system(.largeTitle, design: .monospaced))
                                 .fontWeight(.black)
                                 .foregroundColor(.pink)
-                        } else {
+                        } else if tracker.isFaceDetected {
                             Text("scanner.status.ready")
                                 .font(.subheadline)
                                 .foregroundColor(.cyan)
@@ -282,7 +315,7 @@ struct GazeDiagnosticView: View {
             .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .disabled(tracker.isDiagnosing || isAnalyzingPhoto)
+        .disabled(!canStartLiveScan)
     }
 
     private var realtimeSensorMetricsView: some View {
@@ -291,20 +324,34 @@ struct GazeDiagnosticView: View {
                 Text("sensor.gaze_catch")
                     .font(.caption2)
                     .foregroundColor(.gray)
-                Text(tracker.isLookingAtScreen ? "sensor.on_screen" : "sensor.off_screen")
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundColor(tracker.isLookingAtScreen ? .pink : .yellow)
+                if tracker.isFaceDetected {
+                    Text(tracker.isLookingAtScreen ? "sensor.on_screen" : "sensor.off_screen")
+                        .font(.subheadline)
+                        .fontWeight(.bold)
+                        .foregroundColor(tracker.isLookingAtScreen ? .pink : .yellow)
+                } else {
+                    Text("sensor.no_face")
+                        .font(.subheadline)
+                        .fontWeight(.bold)
+                        .foregroundColor(.gray)
+                }
             }
 
             VStack {
                 Text("sensor.blink_sync")
                     .font(.caption2)
                     .foregroundColor(.gray)
-                Text(String(format: "%.0f%%", tracker.eyeOpenPercentage))
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundColor(.cyan)
+                if let openPercentage = tracker.eyeOpenPercentage {
+                    Text(String(format: "%.0f%%", openPercentage))
+                        .font(.subheadline)
+                        .fontWeight(.bold)
+                        .foregroundColor(.cyan)
+                } else {
+                    Text("--")
+                        .font(.subheadline)
+                        .fontWeight(.bold)
+                        .foregroundColor(.gray)
+                }
             }
         }
         .padding()
@@ -321,33 +368,22 @@ struct GazeDiagnosticView: View {
                     Button(action: {
                         startScanAction()
                     }) {
-                        Text("action.start_sensor")
+                        Text(tracker.isFaceDetected ? "action.start_sensor" : "scanner.prompt.position_face")
                             .font(.headline)
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
                             .padding()
                             .background(
-                                LinearGradient(colors: [.pink, .purple], startPoint: .leading, endPoint: .trailing)
+                                LinearGradient(
+                                    colors: tracker.isFaceDetected ? [.pink, .purple] : [.gray.opacity(0.6), .gray.opacity(0.4)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
                             )
                             .cornerRadius(15)
-                            .shadow(color: .pink.opacity(0.4), radius: 10, x: 0, y: 5)
+                            .shadow(color: tracker.isFaceDetected ? .pink.opacity(0.4) : .clear, radius: 10, x: 0, y: 5)
                     }
-                } else {
-                    // 非対応端末やシミュレータでも動作確認できるようデモ計測ボタンを提供
-                    Button(action: {
-                        startScanAction()
-                    }) {
-                        Text("action.start_demo")
-                            .font(.headline)
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(
-                                LinearGradient(colors: [.cyan, .purple], startPoint: .leading, endPoint: .trailing)
-                            )
-                            .cornerRadius(15)
-                            .shadow(color: .cyan.opacity(0.4), radius: 10, x: 0, y: 5)
-                    }
+                    .disabled(!tracker.isFaceDetected)
                 }
 
                 PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
@@ -374,13 +410,12 @@ struct GazeDiagnosticView: View {
     // MARK: - 診断開始・完了処理
 
     private func startScanAction() {
-        guard !tracker.isDiagnosing && !isAnalyzingPhoto else { return }
+        guard canStartLiveScan else { return }
         lastTickMilestone = 0
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         SoundEffectManager.shared.play(.scanStart, isEnabled: isSoundEnabled)
         analyzedPhotoImage = nil
-        let useLiveAR = tracker.isFaceTrackingSupported && tracker.cameraAuthorizationStatus == .authorized
-        tracker.startDiagnosis(demo: !useLiveAR)
+        tracker.startDiagnosis()
     }
 
     private func completeDiagnosis() {
@@ -393,7 +428,7 @@ struct GazeDiagnosticView: View {
         historyStore.add(
             score: score,
             profile: profile,
-            mode: tracker.isDemoMode ? .demo : .liveAR,
+            mode: .liveAR,
             isPremium: storeManager.isPremium
         )
         showResult = true

@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// 視線診断の結果詳細・SNS 画像カードシェア・関連グッズ案内（PR）を提供するモーダルビュー
 struct ResultDetailView: View {
@@ -9,7 +10,10 @@ struct ResultDetailView: View {
     var onRetry: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("lovegaze_result_view_count") private var resultViewCount = 0
     @State private var shareCardImage: UIImage?
+    @State private var hasRequestedReviewThisAppear = false
 
     private var recommendation: AffiliateRecommendation {
         AffiliateRecommendation.make(for: profile)
@@ -129,6 +133,18 @@ struct ResultDetailView: View {
                     analyzedImage: analyzedImage
                 )
             }
+            requestReviewIfAppropriate()
+        }
+    }
+
+    private func requestReviewIfAppropriate() {
+        guard !hasRequestedReviewThisAppear else { return }
+        hasRequestedReviewThisAppear = true
+        resultViewCount += 1
+        guard resultViewCount == 2 || resultViewCount == 6 else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.2))
+            requestReview()
         }
     }
 
