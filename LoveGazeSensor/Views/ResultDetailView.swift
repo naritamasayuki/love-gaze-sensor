@@ -13,6 +13,7 @@ struct ResultDetailView: View {
     @Environment(\.requestReview) private var requestReview
     @AppStorage("lovegaze_result_view_count") private var resultViewCount = 0
     @State private var shareCardImage: UIImage?
+    @State private var privacyMaskMode: SharePrivacyMaskMode = .sticker
     @State private var hasRequestedReviewThisAppear = false
 
     private var recommendation: AffiliateRecommendation {
@@ -105,6 +106,17 @@ struct ResultDetailView: View {
 
                 // SNS 画像カードシェア・リトライボタン
                 VStack(spacing: 12) {
+                    if analyzedImage != nil {
+                        Picker("share.privacy_mask.label", selection: $privacyMaskMode) {
+                            ForEach(SharePrivacyMaskMode.allCases) { mode in
+                                Text(LocalizedStringKey(mode.localizedTitleKey))
+                                    .tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal)
+                    }
+
                     shareButtonView
                         .padding(.horizontal)
 
@@ -127,14 +139,22 @@ struct ResultDetailView: View {
         }
         .onAppear {
             if shareCardImage == nil {
-                shareCardImage = ShareCardRenderer.render(
-                    score: score,
-                    profile: profile,
-                    analyzedImage: analyzedImage
-                )
+                refreshShareCardImage()
             }
             requestReviewIfAppropriate()
         }
+        .onChange(of: privacyMaskMode) { _, _ in
+            refreshShareCardImage()
+        }
+    }
+
+    private func refreshShareCardImage() {
+        shareCardImage = ShareCardRenderer.render(
+            score: score,
+            profile: profile,
+            analyzedImage: analyzedImage,
+            privacyMaskMode: privacyMaskMode
+        )
     }
 
     private func requestReviewIfAppropriate() {

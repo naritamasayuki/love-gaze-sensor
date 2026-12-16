@@ -7,12 +7,14 @@ struct ShareCardRenderer {
     static func render(
         score: Int,
         profile: ResultProfile,
-        analyzedImage: UIImage? = nil
+        analyzedImage: UIImage? = nil,
+        privacyMaskMode: SharePrivacyMaskMode = .sticker
     ) -> UIImage? {
         let cardView = ShareResultCardView(
             score: score,
             profile: profile,
-            analyzedImage: analyzedImage
+            analyzedImage: analyzedImage,
+            privacyMaskMode: privacyMaskMode
         )
         let renderer = ImageRenderer(content: cardView)
         renderer.scale = 2.0

@@ -2610,6 +2610,38 @@
           }
         }
       }
+    },
+    "share.privacy_mask.blur": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Blur" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ぼかし" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "模糊遮挡" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "模糊遮擋" } }
+      }
+    },
+    "share.privacy_mask.label": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Photo Privacy" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "写真のプライバシー保護" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "照片隐私保护" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "照片隱私保護" } }
+      }
+    },
+    "share.privacy_mask.none": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Original" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "そのまま" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "原图" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "原圖" } }
+      }
+    },
+    "share.privacy_mask.sticker": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sticker" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スタンプ" } },
+        "zh-Hans": { "stringUnit": { "state": "translated", "value": "贴纸遮挡" } },
+        "zh-Hant": { "stringUnit": { "state": "translated", "value": "貼圖遮擋" } }
+      }
     }
   },
   "version": "1.0"
