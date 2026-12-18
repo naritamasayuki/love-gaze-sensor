@@ -9,6 +9,11 @@ final class AdMobManagerTests: XCTestCase {
             AdMobConfig.testBannerAdUnitID,
             "DEBUGビルドではGoogle公式のテストバナー広告ユニットIDを使用すること"
         )
+        XCTAssertEqual(
+            AdMobConfig.activeRewardedAdUnitID,
+            AdMobConfig.testRewardedAdUnitID,
+            "DEBUGビルドではGoogle公式のテストリワード広告ユニットIDを使用すること"
+        )
         #endif
     }
 

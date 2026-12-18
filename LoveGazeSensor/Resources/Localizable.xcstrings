@@ -2613,34 +2613,433 @@
     },
     "share.privacy_mask.blur": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Blur" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "ぼかし" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "模糊遮挡" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "模糊遮擋" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blur"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ぼかし"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模糊遮挡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模糊遮擋"
+          }
+        }
       }
     },
     "share.privacy_mask.label": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Photo Privacy" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "写真のプライバシー保護" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "照片隐私保护" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "照片隱私保護" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo Privacy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真のプライバシー保護"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片隐私保护"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照片隱私保護"
+          }
+        }
       }
     },
     "share.privacy_mask.none": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Original" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "そのまま" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "原图" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "原圖" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのまま"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原图"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原圖"
+          }
+        }
       }
     },
     "share.privacy_mask.sticker": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Sticker" } },
-        "ja": { "stringUnit": { "state": "translated", "value": "スタンプ" } },
-        "zh-Hans": { "stringUnit": { "state": "translated", "value": "贴纸遮挡" } },
-        "zh-Hant": { "stringUnit": { "state": "translated", "value": "貼圖遮擋" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sticker"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スタンプ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "贴纸遮挡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼圖遮擋"
+          }
+        }
+      }
+    },
+    "profile.eye_devastator.detailed_analysis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaze Pattern: Unwavering pupil lock with minimal blink hesitation. Likelihood of reciprocal interest is at peak level. Next Move: Invite them to sit closer or plan a quiet one-on-one drink."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】瞬きを忘れるほどの強い集中視線。警戒心はほぼゼロで、あなたへの好意・関心が最高潮に達しているサインです。\n【おすすめの一手】今すぐ隣の席に移動するか、次のデート（2人きりの食事）に誘う絶好のタイミング！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【视线心理分析】几乎忘记眨眼的专注凝视，毫无防备之心，表明对方对你的好感与兴趣已达顶峰。\n【下一步建议】现在正是拉近距离或邀约下一次两人独处约会的绝佳时机！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】幾乎忘記眨眼的專注凝視，毫無防備之心，顯示對方對你的好感與興趣已達巔峰。\n【下一步建議】現在正是拉近距離或邀約下一次兩人單獨約會的絕佳時機！"
+          }
+        }
+      }
+    },
+    "profile.sweet_lock_on.detailed_analysis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaze Pattern: Warm, steady eye contact paired with relaxed blinking. Mutual chemistry is clearly active. Next Move: Share a playful toast or compliment their style to spark deeper conversation."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】リラックスした自然な瞬きと安定したアイコンタクト。お互いに相手を意識しており、親密な空気が流れています。\n【おすすめの一手】グラスを合わせながら「今日すごく話しやすいね」と一言添えると一気に距離が縮まります。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【视线心理分析】轻松自然的眨眼搭配稳定的眼神交流，说明双方彼此在意、氛围融洽。\n【下一步建议】碰杯时轻声夸一句“今天和你聊天特别开心”，能迅速拉近彼此距离。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】輕鬆自然的眨眼搭配穩定的眼神交流，顯示雙方彼此在意、氛圍融洽。\n【下一步建議】舉杯時輕聲誇一句「今天跟你聊天特別開心」，能迅速拉近彼此距離。"
+          }
+        }
+      }
+    },
+    "profile.curious_sight.detailed_analysis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaze Pattern: Intermittent eye contact showing curiosity mixed with slight caution. Next Move: Ask an open-ended question about their favorite holiday plans or hobbies to keep their attention."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】興味はあるものの、少し様子見をしているバランス型の視線。会話のきっかけ次第で一気に好感度が跳ね上がる余地あり。\n【おすすめの一手】「年末年始の予定」や「好きな食べ物」など答えやすい話題を振って笑顔を引き出しましょう。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【视线心理分析】虽有好奇但仍在试探观望的平衡型视线，只要找准话题切入点，好感度就会快速上升。\n【下一步建议】聊聊假期安排或喜欢的美食等轻松话题，引导对方露出笑容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】雖有好奇但仍在試探觀望的平衡型視線，只要找準話題切入點，好感度就會快速上升。\n【下一步建議】聊聊假期安排或喜歡的美食等輕鬆話題，引導對方露出笑容。"
+          }
+        }
+      }
+    },
+    "profile.shyness_escape.detailed_analysis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaze Pattern: Frequent gaze shifts indicate either shyness or distraction. Next Move: Lower the pressure with humor—try a group toast or ask them to snap a photo test together."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】視線が泳ぎがちなのは、照れ隠しによる緊張か、まだ場が温まっていないサインです。\n【おすすめの一手】正面から見つめ続けるより、まずは横並びのポジションで軽く冗談を言い合うと緊張がほぐれます。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【视线心理分析】视线频繁游离，可能是害羞紧张，也可能是气氛尚未热络起来。\n【下一步建议】与其正面直视，不如先并肩坐着开个轻松的小玩笑，帮对方放松下来。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】視線頻繁游離，可能是害羞緊張，也可能是氣氛尚未熱絡起來。\n【下一步建議】與其正面直視，不如先並肩坐著開個輕鬆的小玩笑，幫對方放鬆下來。"
+          }
+        }
+      }
+    },
+    "profile.ultra_indifference.detailed_analysis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gaze Pattern: Minimal direct eye contact during the scan. Either they are focused elsewhere or feeling awkward. Next Move: Reset the vibe with a fun photo gaze check to break the ice!"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】カメラや相手から意識的に視線を外している状態。今は警戒モードか、別のことに気を取られている可能性大。\n【おすすめの一手】まずは「写真から視線判定」モードで推しや芸能人の写真を使って場を盛り上げ、空気を和ませましょう！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【视线心理分析】测试期间几乎没有直视，可能正处于防备状态或被其他事情分散了注意力。\n【下一步建议】先用“照片视线分析”测测明星或合照活跃气氛，再寻找对话机会！"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "【視線心理分析】測試期間幾乎沒有直視，可能正處於防備狀態或被其他事情分散了注意力。\n【下一步建議】先用「從照片分析視線」測測明星或合照活躍氣氛，再尋找對話機會！"
+          }
+        }
+      }
+    },
+    "result.detailed_analysis.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detailed Psychological Analysis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳しい分析（視線心理＆次の一手）"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深度心理分析与下一步建议"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深度心理分析與下一步建議"
+          }
+        }
+      }
+    },
+    "result.detailed_analysis.locked_description": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch a short video ad to unlock deeper gaze psychology & your next move (always unlocked for Pro)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い動画広告を視聴すると、今回のスコアに基づく「視線心理分析」と「おすすめの一手」を解放できます（Pro版は常時解放）。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "观看一段短视频广告即可解锁本次结果的深度心理分析与行动建议（Pro版永久解锁）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觀看一段短影片廣告即可解鎖本次結果的深度心理分析與行動建議（Pro版永久解鎖）。"
+          }
+        }
+      }
+    },
+    "result.detailed_analysis.unlock_button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch Ad to Unlock Detailed Analysis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "動画広告を見て詳しい分析を解放"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "观看广告解锁深度分析"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "觀看廣告解鎖深度分析"
+          }
+        }
+      }
+    },
+    "ad.rewarded.error_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad Unavailable"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "広告を読み込めませんでした"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法加载广告"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法載入廣告"
+          }
+        }
+      }
+    },
+    "ad.rewarded.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video ad is not ready yet. Please check your network connection and try again in a moment."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在動画広告の準備ができていません。通信環境をご確認のうえ、数秒後にもう一度お試しください。"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频广告尚未准备就绪，请检查网络连接后稍后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "影片廣告尚未準備就緒，請檢查網路連線後稍後再試。"
+          }
+        }
+      }
+    },
+    "share.card.appstore_cta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search \"Love Gaze Sensor\" on the App Store"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Store で「恋の視線センサー」を検索！"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 App Store 搜索「恋爱视线传感器」"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 App Store 搜尋「戀愛視線感測器」"
+          }
+        }
       }
     }
   },
