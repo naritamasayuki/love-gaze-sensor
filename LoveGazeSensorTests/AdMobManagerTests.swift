@@ -9,6 +9,11 @@ final class AdMobManagerTests: XCTestCase {
             AdMobConfig.testBannerAdUnitID,
             "DEBUGビルドではGoogle公式のテストバナー広告ユニットIDを使用すること"
         )
+        XCTAssertEqual(
+            AdMobConfig.activeRewardedAdUnitID,
+            AdMobConfig.testRewardedAdUnitID,
+            "DEBUGビルドではGoogle公式のテストリワード広告ユニットIDを使用すること"
+        )
         #endif
     }
 
@@ -29,6 +34,11 @@ final class AdMobManagerTests: XCTestCase {
             AdMobConfig.productionBannerAdUnitID,
             "ca-app-pub-4261439423960578/6452193749",
             "本番バナー広告ユニットIDが設定されていること"
+        )
+        XCTAssertEqual(
+            AdMobConfig.productionRewardedAdUnitID,
+            "ca-app-pub-4261439423960578/8982640232",
+            "本番リワード広告ユニットIDが設定されていること"
         )
 
         let skAdItems = info?["SKAdNetworkItems"] as? [[String: String]]

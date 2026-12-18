@@ -72,4 +72,16 @@ final class GazeTrackerManagerTests: XCTestCase {
         XCTAssertEqual(manager.rightEyeBlink, 0.0)
         XCTAssertNil(manager.eyeOpenPercentage)
     }
+
+    func testExpireStaleFaceDetectionClearsWhenNoTrackingTimestamp() {
+        let manager = GazeTrackerManager()
+        manager.isFaceDetected = true
+        manager.isLookingAtScreen = true
+
+        let expired = manager.expireStaleFaceDetectionIfNeeded(now: 100.0)
+
+        XCTAssertTrue(expired, "トラッキング更新がない場合は顔検出状態をクリアすること")
+        XCTAssertFalse(manager.isFaceDetected)
+        XCTAssertFalse(manager.isLookingAtScreen)
+    }
 }

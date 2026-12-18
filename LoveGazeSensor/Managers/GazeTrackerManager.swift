@@ -38,9 +38,9 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LoveGazeSensor", category: "GazeTracker")
     private let diagnosisDuration: TimeInterval = GazeScoreCalculator.defaultDiagnosisDuration
     private let uiUpdateInterval: TimeInterval = 0.15 // SwiftUIの再描画負荷を抑えるための更新間隔
-    private let frameCheckInterval: TimeInterval = 0.25 // 顔ロスト監視のフレームチェック間隔
-    private let faceLostTimeout: TimeInterval = 0.5 // トラッキング更新が途絶えた場合のタイムアウト
-    private let maxNoFaceDuringScan: TimeInterval = 1.0 // 計測中に顔が外れたまま許容する最大時間
+    private let frameCheckInterval: TimeInterval = 0.2 // 顔ロスト監視のフレームチェック間隔
+    private let faceLostTimeout: TimeInterval = 0.4 // トラッキング更新が途絶えた場合のタイムアウト
+    private let maxNoFaceDuringScan: TimeInterval = 0.6 // 計測中に顔が外れたまま許容する最大時間
 
     private var lastUIUpdateTime: TimeInterval = 0
     private var lastFrameCheckTime: TimeInterval = 0
@@ -90,6 +90,7 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
             return
         }
 
+        lastFaceTrackedTime = CACurrentMediaTime()
         gazeDuration = 0.0
         faceDetectedDuration = 0.0
         consecutiveNoFaceDuration = 0.0
@@ -121,10 +122,29 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
 
     /// 顔が検出されていない状態へ即座にリセットする
     func clearFaceDetectionState() {
+        lastFaceTrackedTime = 0
         if isFaceDetected { isFaceDetected = false }
         if isLookingAtScreen { isLookingAtScreen = false }
         if leftEyeBlink != 0.0 { leftEyeBlink = 0.0 }
         if rightEyeBlink != 0.0 { rightEyeBlink = 0.0 }
+    }
+
+    /// 最終トラッキング更新から一定時間経過していたら顔検出状態をクリアする（スタール検出防止）
+    @discardableResult
+    func expireStaleFaceDetectionIfNeeded(now: TimeInterval = CACurrentMediaTime()) -> Bool {
+        guard isFaceDetected else { return false }
+        if lastFaceTrackedTime <= 0 || (now - lastFaceTrackedTime) > faceLostTimeout {
+            clearFaceDetectionState()
+            return true
+        }
+        return false
+    }
+
+    private func isCameraTrackingNormal(_ trackingState: ARCamera.TrackingState) -> Bool {
+        if case .normal = trackingState {
+            return true
+        }
+        return false
     }
 
     private func abortDiagnosisDueToNoFace() {
@@ -142,6 +162,8 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
 
     private func handleDiagnosisTick() {
         guard isDiagnosing, !isFinished else { return }
+
+        _ = expireStaleFaceDetectionIfNeeded()
 
         let now = Date()
         let delta = now.timeIntervalSince(lastTickTime ?? now)
@@ -185,10 +207,11 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
 
         let hasTrackedFace = frame.anchors
             .compactMap { $0 as? ARFaceAnchor }
-            .contains { $0.isTracked }
+            .contains { $0.isTracked && !$0.geometry.vertices.isEmpty }
+        let isNormal = isCameraTrackingNormal(frame.camera.trackingState)
+        let isTimedOut = lastFaceTrackedTime <= 0 || (now - lastFaceTrackedTime) > faceLostTimeout
 
-        let isStale = lastFaceTrackedTime > 0 && (now - lastFaceTrackedTime > faceLostTimeout)
-        if !hasTrackedFace || isStale {
+        if !hasTrackedFace || !isNormal || isTimedOut {
             DispatchQueue.main.async {
                 self.clearFaceDetectionState()
             }
@@ -196,7 +219,9 @@ final class GazeTrackerManager: NSObject, ObservableObject, ARSCNViewDelegate, A
     }
 
     func session(_ session: ARSession, didUpdate anchors: [ARAnchor]) {
-        guard let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first,
+        let isNormal = session.currentFrame.map { isCameraTrackingNormal($0.camera.trackingState) } ?? true
+        guard isNormal,
+              let faceAnchor = anchors.compactMap({ $0 as? ARFaceAnchor }).first,
               faceAnchor.isTracked,
               !faceAnchor.geometry.vertices.isEmpty else {
             DispatchQueue.main.async {

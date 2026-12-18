@@ -12,8 +12,13 @@ struct ResultDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
     @AppStorage("lovegaze_result_view_count") private var resultViewCount = 0
+    @ObservedObject private var adMobManager = AdMobManager.shared
     @State private var shareCardImage: UIImage?
+    @State private var privacyMaskMode: SharePrivacyMaskMode = .sticker
     @State private var hasRequestedReviewThisAppear = false
+    @State private var isDetailedAnalysisUnlocked = false
+    @State private var isPresentingRewardedAd = false
+    @State private var rewardedAdErrorMessage: String?
 
     private var recommendation: AffiliateRecommendation {
         AffiliateRecommendation.make(for: profile)
@@ -93,6 +98,11 @@ struct ResultDetailView: View {
                             .foregroundColor(.cyan)
                             .italic()
 
+                        Divider()
+                            .background(Color.white.opacity(0.2))
+
+                        detailedAnalysisSection
+
                         if let url = recommendation.destinationURL {
                             affiliateCardView(url: url)
                         }
@@ -105,6 +115,17 @@ struct ResultDetailView: View {
 
                 // SNS 画像カードシェア・リトライボタン
                 VStack(spacing: 12) {
+                    if analyzedImage != nil {
+                        Picker("share.privacy_mask.label", selection: $privacyMaskMode) {
+                            ForEach(SharePrivacyMaskMode.allCases) { mode in
+                                Text(LocalizedStringKey(mode.localizedTitleKey))
+                                    .tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .padding(.horizontal)
+                    }
+
                     shareButtonView
                         .padding(.horizontal)
 
@@ -126,15 +147,36 @@ struct ResultDetailView: View {
             }
         }
         .onAppear {
+            if isPremium {
+                isDetailedAnalysisUnlocked = true
+            }
             if shareCardImage == nil {
-                shareCardImage = ShareCardRenderer.render(
-                    score: score,
-                    profile: profile,
-                    analyzedImage: analyzedImage
-                )
+                refreshShareCardImage()
             }
             requestReviewIfAppropriate()
         }
+        .onChange(of: privacyMaskMode) { _, _ in
+            refreshShareCardImage()
+        }
+        .alert("ad.rewarded.error_title", isPresented: Binding(
+            get: { rewardedAdErrorMessage != nil },
+            set: { if !$0 { rewardedAdErrorMessage = nil } }
+        )) {
+            Button("common.ok", role: .cancel) {
+                rewardedAdErrorMessage = nil
+            }
+        } message: {
+            Text(rewardedAdErrorMessage ?? "")
+        }
+    }
+
+    private func refreshShareCardImage() {
+        shareCardImage = ShareCardRenderer.render(
+            score: score,
+            profile: profile,
+            analyzedImage: analyzedImage,
+            privacyMaskMode: privacyMaskMode
+        )
     }
 
     private func requestReviewIfAppropriate() {
@@ -149,6 +191,86 @@ struct ResultDetailView: View {
     }
 
     // MARK: - サブビュー
+
+    @ViewBuilder
+    private var detailedAnalysisSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 6) {
+                Image(systemName: (isPremium || isDetailedAnalysisUnlocked) ? "sparkles" : "lock.fill")
+                    .foregroundColor(.pink)
+                Text("result.detailed_analysis.title")
+                    .font(.subheadline.bold())
+                    .foregroundColor(.white)
+            }
+
+            if isPremium || isDetailedAnalysisUnlocked {
+                Text(profile.detailedAnalysis)
+                    .font(.subheadline)
+                    .foregroundColor(.white.opacity(0.92))
+                    .lineSpacing(4)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.pink.opacity(0.12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12)
+                            .stroke(Color.pink.opacity(0.35), lineWidth: 1)
+                    )
+                    .cornerRadius(12)
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("result.detailed_analysis.locked_description")
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.75))
+
+                    Button {
+                        unlockDetailedAnalysisWithRewardedAd()
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isPresentingRewardedAd || adMobManager.isLoadingRewardedAd {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Image(systemName: "play.rectangle.fill")
+                            }
+                            Text("result.detailed_analysis.unlock_button")
+                        }
+                        .font(.subheadline.bold())
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(
+                            LinearGradient(colors: [.pink, .orange], startPoint: .leading, endPoint: .trailing)
+                        )
+                        .cornerRadius(10)
+                    }
+                    .disabled(isPresentingRewardedAd)
+                }
+                .padding(12)
+                .background(Color.white.opacity(0.06))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.pink.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
+                )
+                .cornerRadius(12)
+            }
+        }
+    }
+
+    private func unlockDetailedAnalysisWithRewardedAd() {
+        isPresentingRewardedAd = true
+        adMobManager.presentRewardedAd(
+            onRewardEarned: {
+                isPresentingRewardedAd = false
+                withAnimation(.easeInOut) {
+                    isDetailedAnalysisUnlocked = true
+                }
+            },
+            onFailure: { message in
+                isPresentingRewardedAd = false
+                rewardedAdErrorMessage = message
+            }
+        )
+    }
 
     @ViewBuilder
     private var shareButtonView: some View {

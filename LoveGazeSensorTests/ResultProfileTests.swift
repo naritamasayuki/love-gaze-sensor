@@ -23,6 +23,8 @@ final class ResultProfileTests: XCTestCase {
             XCTAssertFalse(profile.description.hasPrefix("profile."))
             XCTAssertFalse(profile.advice.isEmpty)
             XCTAssertFalse(profile.advice.hasPrefix("profile."))
+            XCTAssertFalse(profile.detailedAnalysis.isEmpty)
+            XCTAssertFalse(profile.detailedAnalysis.hasPrefix("profile."))
             XCTAssertFalse(profile.shareHashtags.isEmpty)
             XCTAssertFalse(profile.shareHashtags.hasPrefix("share."))
 
