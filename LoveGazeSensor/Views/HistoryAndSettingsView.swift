@@ -8,6 +8,7 @@ struct HistoryAndSettingsView: View {
     @Binding var isSoundEnabled: Bool
 
     @Environment(\.dismiss) private var dismiss
+    @State private var showFeedbackSheet = false
 
     var body: some View {
         NavigationStack {
@@ -129,6 +130,28 @@ struct HistoryAndSettingsView: View {
                 } footer: {
                     Text(storeManager.isPremium ? "history.limit.premium" : "history.limit.free")
                 }
+
+                // MARK: - 匿名フィードバック
+                Section {
+                    Button {
+                        showFeedbackSheet = true
+                    } label: {
+                        HStack {
+                            Image(systemName: "bubble.left.and.exclamationmark.bubble.right.fill")
+                                .foregroundColor(.cyan)
+                            Text("settings.feedback.open_button")
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .foregroundColor(.primary)
+                } header: {
+                    Text("settings.feedback.section.header")
+                } footer: {
+                    Text("settings.feedback.section.footer")
+                }
             }
             .navigationTitle("settings.nav_title")
             .navigationBarTitleDisplayMode(.inline)
@@ -138,6 +161,9 @@ struct HistoryAndSettingsView: View {
                         dismiss()
                     }
                 }
+            }
+            .sheet(isPresented: $showFeedbackSheet) {
+                AnonymousFeedbackView()
             }
         }
     }
