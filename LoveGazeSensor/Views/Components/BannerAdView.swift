@@ -5,6 +5,7 @@ import os
 /// プレミアムプラン未購入時のみ AdMob アダプティブバナー広告を表示するコンテナビュー
 struct AdBannerContainerView: View {
     let isPremium: Bool
+    @ObservedObject private var adMobManager = AdMobManager.shared
     @State private var adHeight: CGFloat = 50
     @State private var isAdLoaded = false
 
@@ -15,6 +16,7 @@ struct AdBannerContainerView: View {
                 BannerAdRepresentable(
                     adUnitID: AdMobConfig.activeBannerAdUnitID,
                     width: width,
+                    isSDKStarted: adMobManager.isSDKStarted,
                     adHeight: $adHeight,
                     isAdLoaded: $isAdLoaded
                 )
@@ -31,6 +33,7 @@ struct AdBannerContainerView: View {
 private struct BannerAdRepresentable: UIViewRepresentable {
     let adUnitID: String
     let width: CGFloat
+    let isSDKStarted: Bool
     @Binding var adHeight: CGFloat
     @Binding var isAdLoaded: Bool
 
@@ -44,8 +47,9 @@ private struct BannerAdRepresentable: UIViewRepresentable {
         bannerView.adUnitID = adUnitID
         bannerView.delegate = context.coordinator
         bannerView.rootViewController = Self.topViewController()
-        if !AdMobManager.isRunningTests {
-            bannerView.load(Request())
+        // SDK 起動＆ATT 確定後にのみ初回ロードを実行して一致率低下を防ぐ
+        if isSDKStarted && !AdMobManager.isRunningTests {
+            context.coordinator.requestAdIfNeeded(on: bannerView)
         }
         return bannerView
     }
@@ -53,6 +57,9 @@ private struct BannerAdRepresentable: UIViewRepresentable {
     func updateUIView(_ uiView: BannerView, context: Context) {
         if uiView.rootViewController == nil {
             uiView.rootViewController = Self.topViewController()
+        }
+        if isSDKStarted && !AdMobManager.isRunningTests {
+            context.coordinator.requestAdIfNeeded(on: uiView)
         }
     }
 
@@ -69,6 +76,9 @@ private struct BannerAdRepresentable: UIViewRepresentable {
         @Binding var adHeight: CGFloat
         @Binding var isAdLoaded: Bool
 
+        private var hasRequestedAd = false
+        private var retryCount = 0
+        private let maxRetries = 2
         private let logger = Logger(
             subsystem: Bundle.main.bundleIdentifier ?? "LoveGazeSensor",
             category: "BannerAdView"
@@ -79,7 +89,14 @@ private struct BannerAdRepresentable: UIViewRepresentable {
             _isAdLoaded = isAdLoaded
         }
 
+        func requestAdIfNeeded(on bannerView: BannerView) {
+            guard !hasRequestedAd else { return }
+            hasRequestedAd = true
+            bannerView.load(Request())
+        }
+
         func bannerViewDidReceiveAd(_ bannerView: BannerView) {
+            retryCount = 0
             let loadedHeight = bannerView.adSize.size.height
             DispatchQueue.main.async {
                 if loadedHeight > 0 {
@@ -92,6 +109,12 @@ private struct BannerAdRepresentable: UIViewRepresentable {
 
         func bannerView(_ bannerView: BannerView, didFailToReceiveAdWithError error: Error) {
             logger.error("バナー広告の読み込みに失敗しました: \(error.localizedDescription, privacy: .public)")
+            guard retryCount < maxRetries else { return }
+            retryCount += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { [weak bannerView] in
+                guard let bannerView else { return }
+                bannerView.load(Request())
+            }
         }
     }
 }

@@ -8,20 +8,20 @@ enum ResultProfile: String, CaseIterable, Equatable {
     case shynessEscape     // 21点〜40点：照れて見られない、またはスルー
     case ultraIndifference // 0点〜20点：一切興味なし、または気まずい
 
+    /// ローカライズキーのプレフィックス
+    private var localizationKeyPrefix: String {
+        switch self {
+        case .eyeDevastator:     return "profile.eye_devastator"
+        case .sweetLockOn:       return "profile.sweet_lock_on"
+        case .curiousSight:      return "profile.curious_sight"
+        case .shynessEscape:     return "profile.shyness_escape"
+        case .ultraIndifference: return "profile.ultra_indifference"
+        }
+    }
+
     /// 称号（ローカライズ済み）
     var title: String {
-        switch self {
-        case .eyeDevastator:
-            return String(localized: "profile.eye_devastator.title")
-        case .sweetLockOn:
-            return String(localized: "profile.sweet_lock_on.title")
-        case .curiousSight:
-            return String(localized: "profile.curious_sight.title")
-        case .shynessEscape:
-            return String(localized: "profile.shyness_escape.title")
-        case .ultraIndifference:
-            return String(localized: "profile.ultra_indifference.title")
-        }
+        NSLocalizedString("\(localizationKeyPrefix).title", comment: "")
     }
 
     /// 称号に対応するバッジカラー
@@ -37,34 +37,17 @@ enum ResultProfile: String, CaseIterable, Equatable {
 
     /// 診断結果の説明文（ローカライズ済み）
     var description: String {
-        switch self {
-        case .eyeDevastator:
-            return String(localized: "profile.eye_devastator.description")
-        case .sweetLockOn:
-            return String(localized: "profile.sweet_lock_on.description")
-        case .curiousSight:
-            return String(localized: "profile.curious_sight.description")
-        case .shynessEscape:
-            return String(localized: "profile.shyness_escape.description")
-        case .ultraIndifference:
-            return String(localized: "profile.ultra_indifference.description")
-        }
+        NSLocalizedString("\(localizationKeyPrefix).description", comment: "")
     }
 
     /// 恋愛アドバイス（ローカライズ済み）
     var advice: String {
-        switch self {
-        case .eyeDevastator:
-            return String(localized: "profile.eye_devastator.advice")
-        case .sweetLockOn:
-            return String(localized: "profile.sweet_lock_on.advice")
-        case .curiousSight:
-            return String(localized: "profile.curious_sight.advice")
-        case .shynessEscape:
-            return String(localized: "profile.shyness_escape.advice")
-        case .ultraIndifference:
-            return String(localized: "profile.ultra_indifference.advice")
-        }
+        NSLocalizedString("\(localizationKeyPrefix).advice", comment: "")
+    }
+
+    /// リワード広告またはプレミアムプランで解放される詳しい分析（ローカライズ済み）
+    var detailedAnalysis: String {
+        NSLocalizedString("\(localizationKeyPrefix).detailed_analysis", comment: "")
     }
 
     /// SNSシェア用ハッシュタグ（ローカライズ済み）

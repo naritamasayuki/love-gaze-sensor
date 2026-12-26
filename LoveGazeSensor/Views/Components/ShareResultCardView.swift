@@ -1,10 +1,28 @@
 import SwiftUI
 
+/// SNS シェアカード上の顔写真プライバシー保護モード
+enum SharePrivacyMaskMode: String, CaseIterable, Identifiable, Sendable {
+    case sticker
+    case blur
+    case none
+
+    var id: String { rawValue }
+
+    var localizedTitleKey: String {
+        switch self {
+        case .sticker: return "share.privacy_mask.sticker"
+        case .blur: return "share.privacy_mask.blur"
+        case .none: return "share.privacy_mask.none"
+        }
+    }
+}
+
 /// SNS シェア用に画像化されるサイバー風診断結果カードビュー（4:5 比率）
 struct ShareResultCardView: View {
     let score: Int
     let profile: ResultProfile
     let analyzedImage: UIImage?
+    var privacyMaskMode: SharePrivacyMaskMode = .sticker
 
     var body: some View {
         ZStack {
@@ -39,13 +57,31 @@ struct ShareResultCardView: View {
                 .padding(.top, 28)
 
                 if let analyzedImage {
-                    Image(uiImage: analyzedImage)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 110, height: 110)
-                        .clipShape(Circle())
-                        .overlay(Circle().stroke(profile.badgeColor, lineWidth: 3))
-                        .shadow(color: profile.badgeColor.opacity(0.6), radius: 10)
+                    ZStack {
+                        Image(uiImage: analyzedImage)
+                            .resizable()
+                            .scaledToFill()
+                            .blur(radius: privacyMaskMode == .blur ? 14 : 0)
+
+                        if privacyMaskMode == .sticker {
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color(hex: "2B0A3D"), Color(hex: "6E135F")],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                            Image(systemName: "heart.circle.fill")
+                                .font(.system(size: 56))
+                                .foregroundStyle(.pink, .white.opacity(0.9))
+                                .shadow(color: .pink.opacity(0.7), radius: 8)
+                        }
+                    }
+                    .frame(width: 110, height: 110)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(profile.badgeColor, lineWidth: 3))
+                    .shadow(color: profile.badgeColor.opacity(0.6), radius: 10)
                 }
 
                 // スコア
@@ -95,13 +131,39 @@ struct ShareResultCardView: View {
 
                 Spacer()
 
-                // フッターハッシュタグ
-                Text(profile.shareHashtags)
-                    .font(.caption2)
-                    .foregroundColor(.white.opacity(0.6))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 24)
+                // フッター（ハッシュタグ + App Store 導線・QRコード）
+                HStack(alignment: .center, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("share.card.appstore_cta")
+                            .font(.caption.bold())
+                            .foregroundColor(.white)
+
+                        Text(profile.shareHashtags)
+                            .font(.caption2)
+                            .foregroundColor(.white.opacity(0.65))
+                            .lineLimit(2)
+                    }
+
+                    Spacer()
+
+                    if let qrImage = AppStoreQRCodeGenerator.generate(size: 132) {
+                        VStack(spacing: 3) {
+                            Image(uiImage: qrImage)
+                                .interpolation(.none)
+                                .resizable()
+                                .frame(width: 58, height: 58)
+                                .padding(4)
+                                .background(Color.white)
+                                .cornerRadius(8)
+
+                            Text("App Store")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundColor(.cyan)
+                        }
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 22)
             }
         }
         .frame(width: 540, height: 675)
